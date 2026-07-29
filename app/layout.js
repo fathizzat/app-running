@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "Pelacak Lari",
-  description: "A modern running tracker built with Next.js and Supabase.",
+  description: "A modern running tracker built with Next.js and PostgreSQL.",
 };
 
 export default function RootLayout({ children }) {

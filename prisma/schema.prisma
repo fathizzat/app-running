@@ -1,0 +1,19 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Run {
+  id        Int      @id @default(autoincrement())
+  date      DateTime
+  distance  Float
+  duration  Int
+  pace      String
+  notes     String?
+  createdAt DateTime @default(now())
+}

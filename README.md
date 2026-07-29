@@ -1,6 +1,6 @@
 # Projek Lari
 
-A modern running tracker built with **Next.js 14 App Router**, **Tailwind CSS**, and **Supabase**.
+A modern running tracker built with **Next.js 14 App Router**, **Tailwind CSS**, and **PostgreSQL** via Prisma.
 
 ## Fitur
 
@@ -12,30 +12,32 @@ A modern running tracker built with **Next.js 14 App Router**, **Tailwind CSS**,
 ## Setup
 
 1. Salin `.env.example` menjadi `.env.local`.
-2. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Isi `DATABASE_URL` dengan koneksi PostgreSQL Anda.
 3. Jalankan:
 
 ```bash
 npm install
+npx prisma generate
+npx prisma db push
 npm run dev
 ```
 
 Buka `http://localhost:3000`.
 
-## Supabase Table Schema
+## PostgreSQL Table Schema
 
-Jalankan SQL berikut di Supabase:
+Prisma akan membuat tabel secara otomatis dengan `npx prisma db push` berdasarkan model berikut:
 
-```sql
-create table runs (
-  id bigint generated always as identity primary key,
-  date date not null,
-  distance numeric not null,
-  duration integer not null,
-  pace text not null,
-  notes text,
-  created_at timestamp with time zone default now()
-);
+```prisma
+model Run {
+  id        Int      @id @default(autoincrement())
+  date      DateTime
+  distance  Float
+  duration  Int
+  pace      String
+  notes     String?
+  createdAt DateTime @default(now())
+}
 ```
 
 ## Deploy
@@ -49,7 +51,10 @@ Platform yang direkomendasikan:
 
 ## Environment Variables
 
+Create `.env.local` with:
+
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+DATABASE_URL="postgresql://postgres.kqrcguomrmtlnuorchlg:[YOUR-PASSWORD]@aws-0-ap-northeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
 ```
+
+Use `DIRECT_URL` only if you need session-mode access for migrations.

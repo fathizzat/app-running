@@ -1,16 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Activity,
-  ArrowUpRight,
-  Edit3,
-  Plus,
-  Sparkles,
-  Trash2,
-  Clock3,
-} from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { Activity, ArrowUpRight, Plus, Sparkles, Clock3 } from "lucide-react";
 import Modal from "@/app/components/modal";
 import RunForm from "@/app/components/run-form";
 import RunTable from "@/app/components/run-table";
@@ -46,7 +37,6 @@ export default function Home() {
     notes: "",
   });
   const [editRun, setEditRun] = useState(null);
-  const envMissing = !supabase;
 
   const summary = useMemo(() => {
     const totalDistance = runs.reduce((acc, run) => acc + Number(run.distance), 0);
@@ -60,27 +50,23 @@ export default function Home() {
   }, [runs]);
 
   useEffect(() => {
-    if (envMissing) {
-      setLoading(false);
-      return;
-    }
     void fetchRuns();
-  }, [envMissing]);
+  }, []);
 
   const fetchRuns = async () => {
-    if (!supabase) return;
     setLoading(true);
-    const { error, data } = await supabase
-      .from("runs")
-      .select("id,date,distance,duration,pace,notes")
-      .order("date", { ascending: false });
-
-    if (error) {
-      console.error("Supabase read error", error);
-    } else {
-      setRuns(data ?? []);
+    try {
+      const response = await fetch("/api/runs");
+      if (!response.ok) {
+        throw new Error(`Fetch failed ${response.status}`);
+      }
+      const data = await response.json();
+      setRuns(data.map((run) => ({ ...run, date: run.date.slice(0, 10) })));
+    } catch (error) {
+      console.error("Fetch runs error", error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const openAddModal = () => {
@@ -108,10 +94,6 @@ export default function Home() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!supabase) {
-      alert("Supabase environment variables belum dikonfigurasi. Periksa .env.local.");
-      return;
-    }
 
     const distance = Number(draft.distance ?? 0);
     const duration = Number(draft.duration ?? 0);
@@ -120,53 +102,52 @@ export default function Home() {
       return;
     }
 
-    const pace = formatPace(distance, duration);
     const payload = {
       date: draft.date,
       distance,
       duration,
-      pace,
       notes: draft.notes,
     };
 
     setSaving(true);
-
-    if (editRun) {
-      const { error } = await supabase.from("runs").update(payload).eq("id", editRun.id);
-      if (error) {
-        console.error("Supabase update error", error);
-        alert("Gagal memperbarui catatan lari.");
+    try {
+      const endpoint = editRun ? `/api/runs/${editRun.id}` : "/api/runs";
+      const method = editRun ? "PATCH" : "POST";
+      const response = await fetch(endpoint, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        throw new Error(`Save failed ${response.status}`);
       }
-    } else {
-      const { error } = await supabase.from("runs").insert(payload);
-      if (error) {
-        console.error("Supabase insert error", error);
-        alert("Gagal menambahkan sesi lari.");
-      }
+      setModalOpen(false);
+      setEditRun(null);
+      await fetchRuns();
+    } catch (error) {
+      console.error("Save run error", error);
+      alert("Gagal menyimpan sesi lari.");
+    } finally {
+      setSaving(false);
     }
-
-    setSaving(false);
-    setModalOpen(false);
-    setEditRun(null);
-    void fetchRuns();
   };
 
   const handleDelete = async (id) => {
-    if (!supabase) {
-      alert("Supabase environment variables belum dikonfigurasi. Periksa .env.local.");
-      return;
-    }
     const confirmed = window.confirm("Hapus sesi lari ini? Tindakan ini tidak dapat dikembalikan.");
     if (!confirmed) return;
+
     setLoading(true);
-    const { error } = await supabase.from("runs").delete().eq("id", id);
-    if (error) {
-      console.error("Supabase delete error", error);
+    try {
+      const response = await fetch(`/api/runs/${id}`, { method: "DELETE" });
+      if (!response.ok) {
+        throw new Error(`Delete failed ${response.status}`);
+      }
+      await fetchRuns();
+    } catch (error) {
+      console.error("Delete run error", error);
       alert("Gagal menghapus sesi lari.");
       setLoading(false);
-      return;
     }
-    await fetchRuns();
   };
 
   return (
@@ -228,7 +209,7 @@ export default function Home() {
             </div>
             <div className="hidden items-center gap-2 rounded-full bg-slate-900/70 px-4 py-2 text-sm text-slate-300 md:flex">
               <Activity className="h-4 w-4 text-lime-400" />
-              Live data Supabase
+              Live data PostgreSQL
             </div>
           </div>
           <RunTable runs={runs} loading={loading} onEdit={openEditModal} onDelete={handleDelete} />

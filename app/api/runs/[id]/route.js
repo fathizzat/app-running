@@ -1,0 +1,34 @@
+import { prisma } from "@/lib/prisma";
+
+export async function PATCH(request, { params }) {
+  const body = await request.json();
+  const { date, distance, duration, notes } = body;
+  const run = await prisma.run.update({
+    where: { id: Number(params.id) },
+    data: {
+      date: new Date(date),
+      distance: Number(distance),
+      duration: Number(duration),
+      pace: calculatePace(distance, duration),
+      notes: notes || null,
+    },
+  });
+  return new Response(JSON.stringify(run), { status: 200 });
+}
+
+export async function DELETE(request, { params }) {
+  await prisma.run.delete({
+    where: { id: Number(params.id) },
+  });
+  return new Response(null, { status: 204 });
+}
+
+function calculatePace(distance, duration) {
+  const km = Number(distance);
+  const mins = Number(duration);
+  if (!km || !mins) return "-";
+  const pace = mins / km;
+  const paceMinutes = Math.floor(pace);
+  const paceSeconds = Math.round((pace - paceMinutes) * 60);
+  return `${paceMinutes}:${paceSeconds.toString().padStart(2, "0")} /km`;
+}
