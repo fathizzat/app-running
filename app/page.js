@@ -119,14 +119,22 @@ export default function Home() {
         body: JSON.stringify(payload),
       });
       if (!response.ok) {
-        throw new Error(`Save failed ${response.status}`);
+        let msg = `Save failed ${response.status}`;
+        try {
+          const json = await response.json();
+          msg = json?.error || json?.message || msg;
+        } catch (e) {
+          const text = await response.text().catch(() => null);
+          if (text) msg = text;
+        }
+        throw new Error(msg);
       }
       setModalOpen(false);
       setEditRun(null);
       await fetchRuns();
     } catch (error) {
       console.error("Save run error", error);
-      alert("Gagal menyimpan sesi lari.");
+      alert(`Gagal menyimpan sesi lari: ${error.message}`);
     } finally {
       setSaving(false);
     }
@@ -140,12 +148,20 @@ export default function Home() {
     try {
       const response = await fetch(`/api/runs/${id}`, { method: "DELETE" });
       if (!response.ok) {
-        throw new Error(`Delete failed ${response.status}`);
+        let msg = `Delete failed ${response.status}`;
+        try {
+          const json = await response.json();
+          msg = json?.error || json?.message || msg;
+        } catch (e) {
+          const text = await response.text().catch(() => null);
+          if (text) msg = text;
+        }
+        throw new Error(msg);
       }
       await fetchRuns();
     } catch (error) {
       console.error("Delete run error", error);
-      alert("Gagal menghapus sesi lari.");
+      alert(`Gagal menghapus sesi lari: ${error.message}`);
       setLoading(false);
     }
   };
