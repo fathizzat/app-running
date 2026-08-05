@@ -3,8 +3,9 @@ import { prisma } from "@/lib/prisma";
 export async function PATCH(request, { params }) {
   const body = await request.json();
   const { date, distance, duration, notes } = body;
+  const { id } = await params;
   const run = await prisma.run.update({
-    where: { id: Number(params.id) },
+    where: { id: Number(id) },
     data: {
       date: new Date(date),
       distance: Number(distance),
@@ -17,8 +18,9 @@ export async function PATCH(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
+  const { id } = await params;
   await prisma.run.delete({
-    where: { id: Number(params.id) },
+    where: { id: Number(id) },
   });
   return new Response(null, { status: 204 });
 }
