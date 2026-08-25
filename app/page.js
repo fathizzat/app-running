@@ -35,6 +35,8 @@ export default function Home() {
     distance: "",
     duration: "",
     notes: "",
+    imageFile: null,
+    imageUrl: "",
   });
   const [editRun, setEditRun] = useState(null);
 
@@ -49,12 +51,7 @@ export default function Home() {
     };
   }, [runs]);
 
-  useEffect(() => {
-    void fetchRuns();
-  }, []);
-
   const fetchRuns = async () => {
-    setLoading(true);
     try {
       const response = await fetch("/api/runs");
       if (!response.ok) {
@@ -69,9 +66,14 @@ export default function Home() {
     }
   };
 
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => void fetchRuns(), 0);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
   const openAddModal = () => {
     setEditRun(null);
-    setDraft({ date: "", distance: "", duration: "", notes: "" });
+    setDraft({ date: "", distance: "", duration: "", notes: "", imageFile: null, imageUrl: "" });
     setModalOpen(true);
   };
 
@@ -82,6 +84,8 @@ export default function Home() {
       distance: String(run.distance),
       duration: String(run.duration),
       notes: run.notes || "",
+      imageFile: null,
+      imageUrl: run.imageUrl || "",
     });
     setModalOpen(true);
   };
@@ -102,15 +106,26 @@ export default function Home() {
       return;
     }
 
-    const payload = {
-      date: draft.date,
-      distance,
-      duration,
-      notes: draft.notes,
-    };
-
     setSaving(true);
     try {
+      let imageUrl = draft.imageUrl || "";
+      if (draft.imageFile) {
+        const formData = new FormData();
+        formData.append("file", draft.imageFile);
+        const uploadResponse = await fetch("/api/upload", { method: "POST", body: formData });
+        const uploadData = await uploadResponse.json();
+        if (!uploadResponse.ok) throw new Error(uploadData?.error || "Gagal mengunggah foto");
+        imageUrl = uploadData.url;
+      }
+
+      const payload = {
+        date: draft.date,
+        distance,
+        duration,
+        notes: draft.notes,
+        imageUrl,
+      };
+
       const endpoint = editRun ? `/api/runs/${editRun.id}` : "/api/runs";
       const method = editRun ? "PATCH" : "POST";
       const response = await fetch(endpoint, {

@@ -19,7 +19,7 @@ export async function POST(request) {
   }
 
   const body = await request.json();
-  const { date, distance, duration, notes } = body;
+  const { date, distance, duration, notes, imageUrl } = body;
   const pace = calculatePace(distance, duration);
 
   const run = await prisma.run.create({
@@ -29,6 +29,7 @@ export async function POST(request) {
       duration: Number(duration),
       pace,
       notes: notes || null,
+      imageUrl: imageUrl || null,
     },
   });
 

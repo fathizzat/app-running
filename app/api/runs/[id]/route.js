@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 
 export async function PATCH(request, { params }) {
   const body = await request.json();
-  const { date, distance, duration, notes } = body;
+  const { date, distance, duration, notes, imageUrl } = body;
   const { id } = await params;
   const run = await prisma.run.update({
     where: { id: Number(id) },
@@ -12,6 +12,7 @@ export async function PATCH(request, { params }) {
       duration: Number(duration),
       pace: calculatePace(distance, duration),
       notes: notes || null,
+      ...(imageUrl !== undefined ? { imageUrl: imageUrl || null } : {}),
     },
   });
   return new Response(JSON.stringify(run), { status: 200 });

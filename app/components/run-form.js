@@ -58,6 +58,17 @@ export default function RunForm({ draft, onChange, onSubmit, onClose, saving, co
         />
       </label>
 
+      <label className="space-y-2 text-sm text-slate-300">
+        <span>Foto / Bukti Lari</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(event) => onChange({ ...draft, imageFile: event.target.files?.[0] || null })}
+          className="block w-full rounded-2xl border border-slate-700/80 bg-slate-900 px-4 py-3 text-slate-300 file:mr-4 file:rounded-full file:border-0 file:bg-lime-500 file:px-4 file:py-2 file:font-semibold file:text-slate-950"
+        />
+        <span className="block text-xs text-slate-500">JPG, PNG, atau WEBP. Maksimal 10 MB.</span>
+      </label>
+
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
         <button
           type="button"

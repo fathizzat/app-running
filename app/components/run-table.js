@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 export default function RunTable({ runs, loading, onEdit, onDelete }) {
   if (loading) {
     return (
@@ -26,6 +28,7 @@ export default function RunTable({ runs, loading, onEdit, onDelete }) {
             <th className="px-5 py-4">Jarak</th>
             <th className="px-5 py-4">Durasi</th>
             <th className="px-5 py-4">Pace</th>
+            <th className="px-5 py-4">Bukti</th>
             <th className="px-5 py-4">Catatan</th>
             <th className="px-5 py-4 text-right">Aksi</th>
           </tr>
@@ -37,6 +40,15 @@ export default function RunTable({ runs, loading, onEdit, onDelete }) {
               <td className="px-5 py-4 text-lime-300">{run.distance} km</td>
               <td className="px-5 py-4 text-slate-200">{run.duration} m</td>
               <td className="px-5 py-4 text-cyan-300">{run.pace}</td>
+              <td className="px-5 py-4">
+                {run.imageUrl ? (
+                  <a href={run.imageUrl} target="_blank" rel="noreferrer" aria-label="Buka foto bukti lari">
+                    <Image src={run.imageUrl} alt="Bukti lari" width={80} height={56} className="h-14 w-20 rounded-xl object-cover ring-1 ring-slate-700" />
+                  </a>
+                ) : (
+                  <span className="text-slate-500">-</span>
+                )}
+              </td>
               <td className="px-5 py-4 text-slate-400">{run.notes ?? "-"}</td>
               <td className="px-5 py-4 text-right">
                 <div className="inline-flex items-center gap-2">
